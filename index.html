@@ -1,0 +1,746 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Portal MOS PRO</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    color:white;
+    background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.9)), url("lana.jpg");
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+/* INTRO CINEMÁTICO */
+#intro{
+    position:fixed;
+    width:100%;
+    height:100vh;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    animation: fadeIntro 4s forwards;
+}
+
+@keyframes fadeIntro {
+    0% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; display: none; }
+}
+
+/* ANIMACIÓN ENTRE PESTAÑAS */
+@keyframes cambioSeccion {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.seccion.activa {
+    display: block;
+    animation: cambioSeccion 0.5s ease;
+}
+
+.zoom-section {
+    animation: zoomIn 0.45s ease;
+}
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* LOGIN */
+#login{
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+}
+
+.login-box{
+    background: rgba(0,0,0,0.85);
+    padding:35px;
+    border-radius:15px;
+    width:260px;
+    text-align:center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.6);
+}
+
+.login-box label{
+    display:block;
+    text-align:left;
+    margin-top:10px;
+    font-size:13px;
+}
+
+.login-box input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:none;
+    border-radius:8px;
+    box-sizing: border-box;
+}
+
+.pass-box{
+    position:relative;
+}
+
+.pass-box span{
+    position:absolute;
+    right:10px;
+    top:12px;
+    cursor:pointer;
+    user-select:none;
+    color:#ccc;
+}
+
+/* PORTAL */
+#portal{ display:none; }
+
+/* NAV */
+.nav{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    padding:15px;
+    background: rgba(0,0,0,0.6);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav a{
+    cursor:pointer;
+    font-weight: bold;
+    color: #ccc;
+    transition: color 0.3s, transform 0.2s;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.nav a:hover {
+    color: #dfb76c;
+    transform: scale(1.05);
+}
+
+.nav a.nav-activo {
+    color: #dfb76c !important;
+    background: rgba(223, 183, 108, 0.15);
+    border-bottom: 2px solid #dfb76c;
+}
+
+/* SECCIONES */
+.seccion{ display:none; padding:30px; text-align:center; }
+.activa{ display:block; }
+
+/* BARRAS DE BUSQUEDA */
+.buscador-container {
+    margin: 15px auto 25px auto;
+    max-width: 400px;
+}
+.buscador-input {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    background: rgba(0,0,0,0.4);
+    color: white;
+    text-align: center;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+.buscador-input:focus {
+    outline: none;
+    border-color: #dfb76c;
+    background: rgba(0,0,0,0.6);
+    box-shadow: 0 0 10px rgba(223, 183, 108, 0.3);
+}
+
+/* BARRAS DE PROGRESO */
+.progreso-container {
+    max-width: 600px;
+    margin: 15px auto 25px auto;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 4px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+}
+.progreso-barra {
+    width: 100%;
+    height: 14px;
+    background: linear-gradient(90deg, #5dade2, #a569bd);
+    border-radius: 20px;
+    animation: cargaBarra 1.5s ease-out;
+}
+@keyframes cargaBarra {
+    from { width: 0%; }
+    to { width: 100%; }
+}
+
+/* GRID */
+.grid{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-top:20px;
+}
+
+@keyframes aparecerCard {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card{
+    background: rgba(0,0,0,0.45);
+    padding:18px;
+    width:240px;
+    border-radius:12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    animation: aparecerCard 0.6s ease backwards;
+}
+
+.card:hover {
+    transform: translateY(-8px) scale(1.03);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 12px 24px rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.card p.desc {
+    font-size: 12px;
+    color: #ccc;
+    margin: 8px 0;
+    line-height: 1.4;
+    height: 50px; 
+    overflow: hidden;
+}
+
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.15s; }
+.card:nth-child(4) { animation-delay: 0.2s; }
+.card:nth-child(5) { animation-delay: 0.25s; }
+.card:nth-child(6) { animation-delay: 0.3s; }
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+button{
+    padding:8px 12px;
+    border:none;
+    border-radius:8px;
+    background: rgba(255,255,255,0.15);
+    color:white;
+    cursor:pointer;
+    font-weight: bold;
+    transition: background 0.2s, transform 0.1s;
+}
+
+button:hover{
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.03);
+}
+
+.btn-descargar { background: rgba(255, 255, 255, 0.08); }
+
+#toast{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background: rgba(0,0,0,0.85);
+    padding:12px 18px;
+    border-radius:10px;
+    display:none;
+    z-index: 999;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.avatar-container { margin-bottom: 15px; }
+.avatar-img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.contacto-box {
+    background: rgba(0, 0, 0, 0.5);
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: left;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.contacto-box label { display: block; margin-top: 15px; font-size: 14px; }
+.contacto-box input, .contacto-box textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+.contacto-box input:focus, .contacto-box textarea:focus { outline: none; border-color: #dfb76c; }
+.contacto-box textarea { resize: vertical; height: 120px; }
+.contacto-box button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.25);
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.contenedor-flotante {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 9998;
+}
+.btn-flotante {
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.btn-pdf { background: rgba(231, 76, 60, 0.85); }
+.btn-pdf:hover { background: rgba(231, 76, 60, 1); }
+.btn-logout { background: rgba(44, 62, 80, 0.85); }
+.btn-logout:hover { background: rgba(44, 62, 80, 1); }
+
+/* 🌟 ESTILOS DE LA NUEVA VENTANA MODAL DE VISTA PREVIA 🌟 */
+.modal-visor {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 10000;
+    justify-content: center;
+    align-items: center;
+}
+.modal-contenido {
+    background: #1a1a1a;
+    width: 90%; max-width: 950px;
+    height: 85vh;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+}
+.modal-cabecera {
+    background: #262626;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.modal-cabecera h3 { margin: 0; font-size: 16px; color: #dfb76c; }
+.btn-cerrar-modal {
+    background: #e74c3c;
+    padding: 6px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+}
+.btn-cerrar-modal:hover { background: #c0392b; }
+.modal-cuerpo {
+    flex: 1;
+    background: #fff;
+    position: relative;
+}
+.modal-cuerpo iframe {
+    width: 100%; height: 100%;
+    border: none;
+}
+.aviso-alternativo {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #222;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    box-sizing: border-box;
+    z-index: 1;
+}
+.btn-abrir-seguro {
+    background: #2ecc71;
+    padding: 12px 25px;
+    font-size: 16px;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+.btn-abrir-seguro:hover { background: #27ae60; }
+
+@media print {
+    .nav, .contenedor-flotante, #toast, button, .buscador-container, .modal-visor { display: none !important; }
+    body { background: white !important; color: black !important; }
+    .card { background: rgba(0,0,0,0.05) !important; border: 1px solid #ccc !important; color: black !important; display: block !important; opacity: 1 !important; }
+    .seccion { display: block !important; page-break-after: always; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+    <h1>🖤 PORTAL MOS PRO 🖤</h1>
+    <p>Cargando sistema...</p>
+</div>
+
+<div id="login">
+    <div class="login-box">
+        <h2>Iniciar Sesión</h2>
+        <label>Usuario</label>
+        <input id="user" placeholder="Ej: Katherine">
+        <label>Contraseña</label>
+        <div class="pass-box">
+            <input id="pass" type="password">
+            <span onclick="togglePass()">👁</span>
+        </div>
+        <button onclick="login()" style="width:100%; margin-top:15px;">Entrar al Sistema</button>
+    </div>
+</div>
+
+<div id="portal">
+
+<div class="nav">
+    <a id="btn-inicio" onclick="mostrar('inicio')">Inicio</a>
+    <a id="btn-sobre-mi" onclick="mostrar('sobre-mi')">Sobre mí</a>
+    <a id="btn-ia" onclick="mostrar('ia')">IA</a>
+    <a id="btn-word" onclick="mostrar('word')">Word</a>
+    <a id="btn-excel" onclick="mostrar('excel')">Excel</a>
+    <a id="btn-contacto" onclick="mostrar('contacto')">Contacto</a>
+</div>
+
+<div class="contenedor-flotante">
+    <button class="btn-flotante btn-pdf" onclick="exportarPDF()">📄 Exportar PDF</button>
+    <button class="btn-flotante btn-logout" onclick="logout()">🚪 Cerrar Sesión</button>
+</div>
+
+<div id="inicio" class="seccion activa">
+<div class="avatar-container">
+    <img src="yo.png" alt="Avatar Katherine" class="avatar-img">
+</div>
+<h1>✨ Bienvenida Katherine ✨</h1>
+<p>Portal académico profesional con tareas y archivos.</p>
+
+<div class="grid">
+    <div class="card"><h3>📅 Enero</h3><p>Nota: <span class="nota-animada">10</span></p></div>
+    <div class="card"><h3>📅 Febrero</h3><p>Nota: <span class="nota-animada">10</span></p></div>
+    <div class="card"><h3>📅 Marzo</h3><p>Nota: <span class="nota-animada">10</span></p></div>
+    <div class="card"><h3>📅 Abril</h3><p>Nota: <span class="nota-animada">10</span></p></div>
+    <div class="card" style="border-color: rgba(93,189,226,0.4);"><h3>📊 Total Archivos</h3><p style="font-size:22px; font-weight:bold; color:#5dade2; margin:5px 0;">16</p><span style="font-size:11px; color:#aaa;">Laboratorios cargados</span></div>
+    <div class="card"><h3>📊 Estado</h3><p>Excelente rendimiento</p></div>
+</div>
+</div>
+
+<div id="ia" class="seccion">
+<h2>🤖 Inteligencia Artificial</h2>
+<div style="max-width:850px;margin:auto;text-align:left;line-height:1.8;">
+<p>La Inteligencia Artificial (IA) es una rama de la informática que se encarga de crear sistemas capaces de realizar tareas que normalmente requieren inteligencia humana, como aprender, razonar, analizar información y tomar decisiones.</p>
+<p>En la actualidad, la IA se utiliza en muchísimos ámbitos como la educación, la medicina, las redes sociales, los videojuegos y los sistemas de recomendación.</p>
+
+<h3>📌 ¿Cómo funciona la IA?</h3>
+<p>La IA funciona mediante el análisis de grandes cantidades de datos. A partir de estos datos, los algoritmos aprenden patrones y mejoran su rendimiento con el tiempo sin necesidad de ser programados paso a paso.</p>
+
+<h3>📌 ¿Cómo se utilizó la IA para esta tarea?</h3>
+<p>En esta tarea utilicé la Inteligencia Artificial como una herramienta de apoyo para el desarrollo de un portal web educativo. La IA me ayudó a organizar la estructura del código en HTML, mejorar el diseño visual con CSS y optimizar la distribución de las secciones como Inicio, IA, Word y Excel.</p>
+<p>También fue útil para generar ideas de contenido, como las explicaciones sobre Inteligencia Artificial, y para mejorar la presentación del proyecto con animaciones, estilos modernos y efectos visuales más profesionales.</p>
+<p>Gracias al uso de la IA, pude crear un sistema más ordenado, atractivo y funcional, logrando un resultado más completo y fácil de usar, sin necesidad de hacerlo todo manualmente desde cero.</p>
+<p>En conclusión, la Inteligencia Artificial facilitó el proceso de creación, mejoró la calidad del diseño y permitió desarrollar un proyecto más profesional.</p>
+
+<h3>📌 Tipos de Inteligencia Artificial</h3>
+<ul>
+<li><b>IA débil:</b> Diseñada para tareas específicas como asistentes virtuales.</li>
+<li><b>IA fuerte:</b> Capaz de razonar y resolver problemas como un humano (aún en desarrollo).</li>
+<li><b>Machine Learning:</b> Aprendizaje automático a partir de datos.</li>
+<li><b>Deep Learning:</b> Redes neuronales avanzadas que imitan el cerebro humano.</li>
+</ul>
+
+<h3>📌 Ejemplos en la vida real</h3>
+<ul>
+<li>Asistentes como Siri o Google Assistant</li>
+<li>Recomendaciones de Netflix o YouTube</li>
+<li>Filtros de redes sociales</li>
+<li>Autos autónomos</li>
+<li>Traducción automática de idiomas</li>
+</ul>
+
+<h3>📌 Ventajas de la IA</h3>
+<ul>
+<li>Mayor rapidez en procesos</li>
+<li>Automatización de tareas</li>
+<li>Mejora la productividad</li>
+<li>Reduce errores humanos</li>
+</ul>
+
+<h3>📌 Desventajas</h3>
+<ul>
+<li>Dependencia tecnológica</li>
+<li>Pérdida de algunos empleos</li>
+<li>Alto costo de desarrollo</li>
+</ul>
+
+<p>En conclusión, la Inteligencia Artificial es una herramienta muy poderosa que está transformando el mundo moderno y seguirá evolucionando en el futuro.</p>
+</div>
+</div>
+
+<div id="word" class="seccion">
+<h2>📄 Módulos de Aprendizaje: Word</h2>
+<p style="font-size:14px; color:#ccc; margin-bottom:5px;">Progreso del Laboratorio Trimestral:</p>
+<div class="progreso-container"><div class="progreso-barra"></div></div>
+
+<div class="buscador-container">
+    <input type="text" class="buscador-input" placeholder="🔍 Buscar tarea de Word..." onkeyup="filtrarTarjetas('word', this.value)">
+</div>
+
+<div class="grid" id="grid-word">
+<div class="card"><h3>Portada</h3><p class="desc">Diseño editorial profesional bajo normas estructuradas de presentación institucional.</p><div class="card-actions"><button onclick="vistaPrevia('Portada', 'Word/doc1.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc1.docx')">⬇️</button></div></div>
+<div class="card"><h3>Carta</h3><p class="desc">Redacción formal aplicando estilos de correspondencia externa y formatos comerciales.</p><div class="card-actions"><button onclick="vistaPrevia('Carta', 'Word/doc2.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc2.docx')">⬇️</button></div></div>
+<div class="card"><h3>Currículum</h3><p class="desc">Hoja de vida profesional optimizada con tablas ocultas y columnas de distribución.</p><div class="card-actions"><button onclick="vistaPrevia('Currículum', 'Word/doc3.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc3.docx')">⬇️</button></div></div>
+<div class="card"><h3>Informe</h3><p class="desc">Documento técnico avanzado que incorpora encabezados dinámicos y estilos jerárquicos.</p><div class="card-actions"><button onclick="vistaPrevia('Informe', 'Word/doc4.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc4.docx')">⬇️</button></div></div>
+<div class="card"><h3>Tabla</h3><p class="desc">Organización de datos complejos estructurados con alineación métrica precisa.</p><div class="card-actions"><button onclick="vistaPrevia('Tabla', 'Word/doc5.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc5.docx')">⬇️</button></div></div>
+<div class="card"><h3>Imágenes</h3><p class="desc">Manipulación, ajuste de ajuste de texto, compresión y alineación visual de gráficos.</p><div class="card-actions"><button onclick="vistaPrevia('Imágenes', 'Word/doc6.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc6.docx')">⬇️</button></div></div>
+<div class="card"><h3>Trabajo</h3><p class="desc">Proyecto académico formateado con esquemas numéricos multinivel automáticos.</p><div class="card-actions"><button onclick="vistaPrevia('Trabajo', 'Word/doc7.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc7.docx')">⬇️</button></div></div>
+<div class="card"><h3>Creativo</h3><p class="desc">Uso libre de tipografías, cuadros de texto vinculados y efectos de diseño visual.</p><div class="card-actions"><button onclick="vistaPrevia('Creativo', 'Word/doc8.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc8.docx')">⬇️</button></div></div>
+<div class="card"><h3>Proyecto</h3><p class="desc">Plan integrado utilizando tablas de contenido automáticas y notas al pie referenciales.</p><div class="card-actions"><button onclick="vistaPrevia('Proyecto', 'Word/doc9.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc9.docx')">⬇️</button></div></div>
+<div class="card"><h3>Ensayo FINAL</h3><p class="desc">Investigación final certificada aplicando citas y fuentes bibliográficas en formato estándar.</p><div class="card-actions"><button onclick="vistaPrevia('Ensayo FINAL', 'Word/doc10.docx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Word/doc10.docx')">⬇️</button></div></div>
+</div>
+</div>
+
+<div id="excel" class="seccion">
+<h2>📊 Módulos de Aprendizaje: Excel</h2>
+<p style="font-size:14px; color:#ccc; margin-bottom:5px;">Progreso del Laboratorio Trimestral:</p>
+<div class="progreso-container"><div class="progreso-barra" style="background: linear-gradient(90deg, #2ecc71, #27ae60);"></div></div>
+
+<div class="buscador-container">
+    <input type="text" class="buscador-input" placeholder="🔍 Buscar tarea de Excel..." onkeyup="filtrarTarjetas('excel', this.value)">
+</div>
+
+<div class="grid" id="grid-excel">
+<div class="card"><h3>Base de datos</h3><p class="desc">Estructuración de registros masivos optimizados con ordenamiento y validación de celdas.</p><div class="card-actions"><button onclick="vistaPrevia('Base de datos', 'Excel/excel1.xlsx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Excel/excel1.xlsx')">⬇️</button></div></div>
+<div class="card"><h3>Gráficos</h3><p class="desc">Representación visual comparativa utilizando diagramas dinámicos de barras y líneas.</p><div class="card-actions"><button onclick="vistaPrevia('Gráficos', 'Excel/excel2.xlsx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Excel/excel2.xlsx')">⬇️</button></div></div>
+<div class="card"><h3>Fórmulas</h3><p class="desc">Implementación de lógica condicional compleja, funciones matemáticas y estadísticas.</p><div class="card-actions"><button onclick="vistaPrevia('Fórmulas', 'Excel/excel3.xlsx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Excel/excel3.xlsx')">⬇️</button></div></div>
+<div class="card"><h3>Tablas</h3><p class="desc">Formatos automatizados orientados al control numérico y auditoría de datos financieros.</p><div class="card-actions"><button onclick="vistaPrevia('Tablas', 'Excel/excel4.xlsx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Excel/excel4.xlsx')">⬇️</button></div></div>
+<div class="card"><h3>Análisis</h3><p class="desc">Evaluación métrica profunda basada en funciones de búsqueda lógica y referencias cruzadas.</p><div class="card-actions"><button onclick="vistaPrevia('Análisis', 'Excel/excel5.xlsx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Excel/excel5.xlsx')">⬇️</button></div></div>
+<div class="card"><h3>Resumen</h3><p class="desc">Dashboard centralizado mediante consolidación de tablas dinámicas automatizadas.</p><div class="card-actions"><button onclick="vistaPrevia('Resumen', 'Excel/excel6.xlsx')">👁️ Ver</button><button class="btn-descargar" onclick="descargar('Excel/excel6.xlsx')">⬇️</button></div></div>
+</div>
+</div>
+
+<div id="sobre-mi" class="seccion">
+<div class="avatar-container">
+    <img src="yo.png" alt="Avatar Katherine" class="avatar-img">
+</div>
+<h2>👤 Sobre mí</h2>
+<div style="max-width:850px;margin:auto;text-align:left;line-height:1.8;">
+    <p>¡Hola! Bienvenido a mi sección personal del portal educativo.</p>
+    <p>Mi nombre completo es <b>Katherine Yamileth González León</b> y actualmente soy estudiante de Bachillerato en el <b>Colegio Bautista Mies</b>.</p>
+    <p>Este sitio web ha sido desarrollado como parte de mi <b>tarea de MOS (Microsoft Office Specialist)</b>, con el propósito de organizar, presentar y demostrar de forma práctica las competencias digitales avanzadas que he adquirido en herramientas esenciales de productividad como Microsoft Word y Microsoft Excel.</p>
+    <p>A través de este portal, busco reflejar un estándar de rendimiento académico de alto nivel, aplicando lógica de programación estructurada, un diseño web limpio y la integración estratégica de conceptos tecnológicos clave.</p>
+</div>
+</div>
+
+<div id="contacto" class="seccion">
+<h2>✉️ Contacto Directo</h2>
+<div class="contacto-box">
+    <form onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito al sistema académico!');">
+        <label>Nombre Completo</label><input type="text" required placeholder="Escribe tu nombre">
+        <label>Correo Electrónico</label><input type="email" required placeholder="ejemplo@correo.com">
+        <label>Asunto</label><input type="text" required placeholder="Motivo del mensaje">
+        <label>Mensaje o Comentarios</label><textarea required placeholder="Escribe tus observaciones aquí..."></textarea>
+        <button type="submit">Enviar Mensaje Oficial</button>
+    </form>
+</div>
+</div>
+
+</div>
+
+<div id="miVisorModal" class="modal-visor">
+    <div class="modal-contenido">
+        <div class="modal-cabecera">
+            <h3 id="tituloDocumento">Visualizando Documento Académico</h3>
+            <button class="btn-cerrar-modal" onclick="cerrarVisor()">✕ Cerrar Vista</button>
+        </div>
+        <div class="modal-cuerpo">
+            <div id="avisoAlternativo" class="aviso-alternativo">
+                <p style="font-size:18px; margin-bottom:5px;">📄 <b>Tu documento interactivo está listo para revisión</b></p>
+                <p style="color:#aaa; font-size:13px; max-width:500px;">Si el marco interactivo de Office tarda en cargar debido a las restricciones de seguridad de GitHub Pages, presiona el botón verde de abajo para abrir la lectura segura directa en línea.</p>
+                <button id="enlaceSeguroBoton" class="btn-abrir-seguro" onclick="">🚀 Abrir Lectura Interactiva en Línea</button>
+            </div>
+            <iframe id="iframeVisor" src="" onload="document.getElementById('avisoAlternativo').style.zIndex='-1';"></iframe>
+        </div>
+    </div>
+</div>
+
+<div id="toast">📥 Generando acción del sistema...</div>
+
+<script>
+setTimeout(()=>{
+    document.getElementById("intro").style.display="none";
+    document.getElementById("login").style.display="flex";
+},3500);
+
+function login(){
+    let u=document.getElementById("user").value;
+    let p=document.getElementById("pass").value;
+    if(u==="Katherine" && p==="Leon2026"){
+        document.getElementById("login").style.display="none";
+        document.getElementById("portal").style.display="block";
+        marcarMenu('inicio');
+        animarNotas();
+    }else{
+        alert("Acceso denegado: Credenciales incorrectas");
+    }
+}
+
+function logout(){
+    document.getElementById("user").value = "";
+    document.getElementById("pass").value = "";
+    document.getElementById("portal").style.display="none";
+    document.getElementById("login").style.display="flex";
+}
+
+function exportarPDF(){ window.print(); }
+
+function mostrar(id){
+    document.querySelectorAll(".seccion").forEach(s=>{ s.classList.remove("activa", "zoom-section"); });
+    let seccion = document.getElementById(id);
+    seccion.classList.add("activa");
+    seccion.classList.remove("zoom-section");
+    void seccion.offsetWidth;
+    seccion.classList.add("zoom-section");
+    
+    marcarMenu(id);
+    if(id === 'inicio') { animarNotas(); }
+}
+
+function marcarMenu(id) {
+    document.querySelectorAll(".nav a").forEach(a => a.classList.remove("nav-activo"));
+    let botonActivo = document.getElementById("btn-" + id);
+    if(botonActivo) botonActivo.classList.add("nav-activo");
+}
+
+function animarNotas() {
+    document.querySelectorAll(".nota-animada").forEach(span => {
+        let cuenta = 0;
+        span.innerText = "0";
+        let intervalo = setInterval(() => {
+            if(cuenta >= 10){
+                clearInterval(intervalo);
+                span.innerText = "10";
+            } else {
+                cuenta++;
+                span.innerText = cuenta;
+            }
+        }, 60);
+    });
+}
+
+function filtrarTarjetas(seccion, texto) {
+    let t = texto.toLowerCase();
+    let contenedor = document.getElementById("grid-" + seccion);
+    let tarjetas = contenedor.getElementsByClassName("card");
+    
+    for(let i = 0; i < tarjetas.length; i++) {
+        let titulo = tarjetas[i].getElementsByTagName("h3")[0].innerText.toLowerCase();
+        let descripcion = tarjetas[i].getElementsByClassName("desc")[0].innerText.toLowerCase();
+        
+        if(titulo.includes(t) || descripcion.includes(t)) {
+            tarjetas[i].style.display = "block";
+            tarjetas[i].style.opacity = "1";
+        } else {
+            tarjetas[i].style.display = "none";
+        }
+    }
+}
+
+/* 🔄 SISTEMA DE ENFOQUE FLOTANTE CON VISOR INTEGRADO INTERACTIVO 🔄 */
+function vistaPrevia(nombreTarea, rutaArchivo) {
+    let urlBase = window.location.href.split('index.html')[0];
+    if(!urlBase.endsWith('/')) { urlBase += '/'; }
+    let urlCompleta = urlBase + rutaArchivo;
+    
+    // Configuramos los textos en la ventana modal
+    document.getElementById("tituloDocumento").innerText = "📄 Revisión Interactiva MOS: Tarea - " + nombreTarea;
+    
+    // Forzamos a reiniciar el fondo del aviso de espera
+    document.getElementById("avisoAlternativo").style.zIndex = "1";
+    
+    // Creamos la ruta para el visor oficial incrustado
+    let urlOficialVisor = "https://view.officeapps.live.com/op/view.aspx?src=" + encodeURIComponent(urlCompleta);
+    
+    // Seteamos las acciones tanto del iframe como del botón seguro de emergencia
+    document.getElementById("iframeVisor").src = urlOficialVisor;
+    document.getElementById("enlaceSeguroBoton").onclick = function() { window.open(urlOficialVisor, '_blank'); };
+    
+    // Mostramos la ventana flotante con estilo flex en pantalla
+    document.getElementById("miVisorModal").style.display = "flex";
+}
+
+function cerrarVisor() {
+    document.getElementById("miVisorModal").style.display = "none";
+    document.getElementById("iframeVisor").src = ""; // Apagamos el iframe para no consumir recursos
+}
+
+function descargar(ruta){
+    document.getElementById("toast").innerText = "📥 Descargando: " + ruta.split('/').pop();
+    document.getElementById("toast").style.display="block";
+    
+    setTimeout(()=>{
+        let link = document.createElement('a');
+        link.href = ruta;
+        link.setAttribute('download', ruta.split('/').pop());
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(()=>document.getElementById("toast").style.display="none",1200);
+    },500);
+}
+
+function togglePass(){
+    let p=document.getElementById("pass");
+    p.type = (p.type==="password") ? "text" : "password";
+}
+</script>
+</body>
+</html>
